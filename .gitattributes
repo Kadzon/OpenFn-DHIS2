@@ -1,0 +1,14 @@
+# Normalize line endings: store LF in repo, check out LF on all platforms.
+# Prevents CRLF conversion warnings on Windows and keeps shell scripts /
+# Docker containers working consistently.
+* text=auto eol=lf
+
+# Explicit binary types (no line-ending conversion).
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.zip binary
+*.gz binary

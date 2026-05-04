@@ -1,0 +1,127 @@
+<svg viewBox="0 0 1000 580" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#dc2626"/>
+    </marker>
+    <style>
+      .box { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
+      .lightning { fill: #f8fafc; stroke: #6366f1; stroke-width: 2; stroke-dasharray: 6 4;}
+      .source { fill: #ecfdf5; stroke: #10b981; stroke-width: 2; }
+      .sink { fill: #eff6ff; stroke: #3b82f6; stroke-width: 2; }
+      .alert { fill: #fef2f2; stroke: #dc2626; stroke-width: 2; }
+      .step { fill: #eef2ff; stroke: #6366f1; stroke-width: 1.5; }
+      .label { fill: #0f172a; font-size: 14px; font-weight: 600; }
+      .sub { fill: #475569; font-size: 12px; }
+      .tag { fill: #6366f1; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; }
+      .edge { stroke: #475569; stroke-width: 1.5; fill: none; }
+      .edge-fail { stroke: #dc2626; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; }
+      .edge-label { fill: #475569; font-size: 11px; font-style: italic; }
+      .edge-fail-label { fill: #dc2626; font-size: 11px; font-style: italic; }
+    </style>
+  </defs>
+
+  <!-- Title -->
+  <text x="500" y="32" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">ANC Visit Sync — CommCare → DHIS2 via OpenFn Lightning</text>
+
+  <!-- Source: CommCare -->
+  <rect x="40" y="220" width="170" height="100" rx="10" class="source"/>
+  <text x="125" y="248" text-anchor="middle" class="tag">SOURCE</text>
+  <text x="125" y="272" text-anchor="middle" class="label">CommCare app</text>
+  <text x="125" y="292" text-anchor="middle" class="sub">CHW captures</text>
+  <text x="125" y="308" text-anchor="middle" class="sub">ANC visit form</text>
+
+  <!-- Lightning bounding box -->
+  <rect x="260" y="80" width="490" height="380" rx="14" class="lightning"/>
+  <text x="280" y="105" class="tag">OPENFN LIGHTNING (self-hosted)</text>
+
+  <!-- Webhook trigger -->
+  <rect x="285" y="125" width="170" height="56" rx="8" class="step"/>
+  <text x="370" y="150" text-anchor="middle" class="label">Webhook trigger</text>
+  <text x="370" y="168" text-anchor="middle" class="sub">/i/anc-sync/&lt;uuid&gt;</text>
+
+  <!-- Step 1: validate -->
+  <rect x="285" y="205" width="200" height="56" rx="8" class="step"/>
+  <text x="385" y="230" text-anchor="middle" class="label">1. validate-payload</text>
+  <text x="385" y="248" text-anchor="middle" class="sub">@openfn/language-common</text>
+
+  <!-- Step 2: upsert TEI -->
+  <rect x="285" y="285" width="200" height="56" rx="8" class="step"/>
+  <text x="385" y="310" text-anchor="middle" class="label">2. upsert-tei</text>
+  <text x="385" y="328" text-anchor="middle" class="sub">@openfn/language-dhis2</text>
+
+  <!-- Step 3: create event -->
+  <rect x="285" y="365" width="200" height="56" rx="8" class="step"/>
+  <text x="385" y="390" text-anchor="middle" class="label">3. create-event</text>
+  <text x="385" y="408" text-anchor="middle" class="sub">@openfn/language-dhis2</text>
+
+  <!-- Step 4: notify error -->
+  <rect x="540" y="285" width="190" height="56" rx="8" class="alert"/>
+  <text x="635" y="310" text-anchor="middle" class="label">4. notify-error</text>
+  <text x="635" y="328" text-anchor="middle" class="sub">@openfn/language-http</text>
+
+  <!-- Sinks -->
+  <rect x="800" y="125" width="160" height="80" rx="10" class="sink"/>
+  <text x="880" y="150" text-anchor="middle" class="tag">HMIS</text>
+  <text x="880" y="172" text-anchor="middle" class="label">DHIS2</text>
+  <text x="880" y="190" text-anchor="middle" class="sub">Tracker — ANC program</text>
+
+  <rect x="800" y="245" width="160" height="56" rx="10" class="alert"/>
+  <text x="880" y="270" text-anchor="middle" class="label">Slack</text>
+  <text x="880" y="288" text-anchor="middle" class="sub">incoming webhook</text>
+
+  <rect x="800" y="325" width="160" height="56" rx="10" class="alert"/>
+  <text x="880" y="350" text-anchor="middle" class="label">Google Sheets</text>
+  <text x="880" y="368" text-anchor="middle" class="sub">error log</text>
+
+  <!-- Edges from CommCare to webhook -->
+  <path d="M 210 270 L 285 153" class="edge" marker-end="url(#arrow)"/>
+  <text x="225" y="220" class="edge-label">POST JSON</text>
+
+  <!-- Webhook → validate -->
+  <path d="M 370 181 L 370 205" class="edge" marker-end="url(#arrow)"/>
+
+  <!-- validate → upsert -->
+  <path d="M 385 261 L 385 285" class="edge" marker-end="url(#arrow)"/>
+  <text x="392" y="278" class="edge-label">on success</text>
+
+  <!-- upsert → create-event -->
+  <path d="M 385 341 L 385 365" class="edge" marker-end="url(#arrow)"/>
+  <text x="392" y="358" class="edge-label">on success</text>
+
+  <!-- upsert ↔ DHIS2 -->
+  <path d="M 485 313 L 800 165" class="edge" marker-end="url(#arrow)"/>
+  <text x="610" y="225" class="edge-label">find / create TEI</text>
+
+  <!-- create-event → DHIS2 -->
+  <path d="M 485 385 Q 650 385 800 200" class="edge" marker-end="url(#arrow)"/>
+  <text x="610" y="395" class="edge-label">POST events</text>
+
+  <!-- failure edges -->
+  <path d="M 485 230 Q 540 235 540 290" class="edge-fail" marker-end="url(#arrow-red)"/>
+  <text x="500" y="265" class="edge-fail-label">on failure</text>
+
+  <path d="M 485 305 L 540 305" class="edge-fail" marker-end="url(#arrow-red)"/>
+
+  <path d="M 485 390 Q 540 395 540 335" class="edge-fail" marker-end="url(#arrow-red)"/>
+  <text x="500" y="365" class="edge-fail-label">on failure</text>
+
+  <!-- notify-error → Slack/Sheets -->
+  <path d="M 730 305 L 800 275" class="edge" marker-end="url(#arrow)"/>
+  <path d="M 730 320 L 800 350" class="edge" marker-end="url(#arrow)"/>
+
+  <!-- Legend -->
+  <rect x="40" y="490" width="920" height="70" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+  <line x1="60" y1="515" x2="100" y2="515" class="edge" marker-end="url(#arrow)"/>
+  <text x="110" y="519" class="sub">happy path (on_job_success)</text>
+  <line x1="290" y1="515" x2="330" y2="515" class="edge-fail" marker-end="url(#arrow-red)"/>
+  <text x="340" y="519" class="sub">failure path (on_job_failure)</text>
+  <rect x="540" y="506" width="20" height="14" class="step"/>
+  <text x="568" y="519" class="sub">Lightning job</text>
+  <rect x="660" y="506" width="20" height="14" class="alert"/>
+  <text x="688" y="519" class="sub">Failure / alert path</text>
+  <rect x="40" y="535" width="920" height="0"/>
+  <text x="60" y="548" class="sub">Each Lightning run captures full input/output state per step — replayable from the run history view.</text>
+</svg>

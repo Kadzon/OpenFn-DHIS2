@@ -1,0 +1,22 @@
+# Local env / secrets
+.env
+.env.local
+*.pem
+*.key
+
+# Node
+node_modules/
+npm-debug.log*
+
+# OpenFn CLI artifacts
+output.json
+state-after-*.json
+.openfn/
+
+# Editor
+.vscode/
+.idea/
+.DS_Store
+
+# Docker
+postgres-data/

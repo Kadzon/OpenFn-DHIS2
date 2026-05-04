@@ -1,0 +1,94 @@
+# Lightning project — config as code.
+# Deploy with:
+#   openfn deploy --project-yaml project.yaml --api-key $OPENFN_API_KEY --endpoint $OPENFN_ENDPOINT
+#
+# Lightning treats this file as the source of truth for project structure
+# (workflows, jobs, edges, triggers). Credentials are referenced by name —
+# they must be created via the Lightning UI (or the API) under the same
+# project so secret material never lives in the repo.
+
+name: ANC Visit Sync
+description: >-
+  Forwards antenatal-care visit submissions from CommCare into a DHIS2 Tracker
+  program, with on-failure routing to Slack and a Google Sheets error log.
+
+# Endpoint-agnostic project key — keeps the repo portable across
+# DEV / UAT / PROD deployments.
+project_id: anc-visit-sync
+
+workflows:
+  anc-sync:
+    name: ANC Visit Sync (CommCare → DHIS2)
+
+    triggers:
+      webhook:
+        type: webhook
+        enabled: true
+        # Lightning generates the URL on first deploy; CommCare's
+        # Data Forwarding posts JSON form submissions here.
+
+    jobs:
+      validate-payload:
+        name: Validate & shape CommCare payload
+        adaptor: '@openfn/language-common@latest'
+        body:
+          path: workflows/anc-sync/01-validate-payload.js
+
+      upsert-tei:
+        name: Upsert mother as TEI in DHIS2
+        adaptor: '@openfn/language-dhis2@latest'
+        credential: dhis2-prod
+        body:
+          path: workflows/anc-sync/02-upsert-tei.js
+
+      create-event:
+        name: Create ANC visit event in DHIS2
+        adaptor: '@openfn/language-dhis2@latest'
+        credential: dhis2-prod
+        body:
+          path: workflows/anc-sync/03-create-event.js
+
+      notify-error:
+        name: Notify Slack & log error
+        adaptor: '@openfn/language-http@latest'
+        credential: slack-alerts
+        body:
+          path: workflows/anc-sync/04-notify-error.js
+
+    edges:
+      webhook->validate-payload:
+        source_trigger: webhook
+        target_job: validate-payload
+        condition_type: always
+        enabled: true
+
+      validate-payload->upsert-tei:
+        source_job: validate-payload
+        target_job: upsert-tei
+        condition_type: on_job_success
+        enabled: true
+
+      upsert-tei->create-event:
+        source_job: upsert-tei
+        target_job: create-event
+        condition_type: on_job_success
+        enabled: true
+
+      # Any failure in the happy path routes to the notifier.
+      validate-payload->notify-error:
+        source_job: validate-payload
+        target_job: notify-error
+        condition_type: on_job_failure
+        enabled: true
+
+      upsert-tei->notify-error:
+        source_job: upsert-tei
+        target_job: notify-error
+        condition_type: on_job_failure
+        enabled: true
+
+      create-event->notify-error:
+        source_job: create-event
+        target_job: notify-error
+        condition_type: on_job_failure
+        enabled: true

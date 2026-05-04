@@ -1,0 +1,49 @@
+{
+  "data": {
+    "id": "f7b1e2c3-8d4a-4f5b-9e6f-3a2b1c8d9e0f",
+    "received_on": "2026-04-28T09:14:22.451Z",
+    "form": {
+      "mother_id": "MOH-2024-08821",
+      "mother_name": "Amina Konaté",
+      "mother_dob": "1998-03-14",
+      "visit_date": "2026-04-28",
+      "gestational_age_weeks": "24",
+      "bp_systolic": "118",
+      "bp_diastolic": "76",
+      "weight_kg": "62.4",
+      "fetal_heart_rate": "142",
+      "danger_signs": "headache blurred_vision"
+    },
+    "metadata": {
+      "userID": "chw-fatou-001",
+      "deviceID": "Formplayer-Android-9.62",
+      "timeEnd": "2026-04-28T09:14:18.220Z"
+    }
+  },
+  "dhis2Config": {
+    "ancProgram": "WSGAb5XwJ3Y",
+    "ancVisitStage": "edqlbukwRfQ",
+    "trackedEntityType": "nEenWmSyUEp",
+
+    "motherIdAttribute":   "lZGmxYbs97q",
+    "firstNameAttribute":  "w75KJ2mc4zz",
+    "dobAttribute":        "iESIqZ0R0R0",
+
+    "commcareIdDataElement":     "qrur9Dvnyt5",
+    "gestationalAgeDataElement": "GieVkTxp4HH",
+    "bpSystolicDataElement":     "vV0F0jSMaA3",
+    "bpDiastolicDataElement":    "h7hKjSWMmQp",
+    "weightDataElement":         "Wo5sk0pX4Xc",
+    "fetalHeartRateDataElement": "uF1DLnZNlWe",
+    "dangerSignsDataElement":    "y3D9hsfc8aS",
+
+    "userToOrgUnit": {
+      "chw-fatou-001": "DiszpKrYNg8"
+    }
+  },
+  "configuration": {
+    "hostUrl": "https://play.dhis2.org/40.0.0",
+    "username": "admin",
+    "password": "district"
+  }
+}

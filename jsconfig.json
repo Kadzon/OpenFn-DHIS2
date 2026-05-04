@@ -1,0 +1,20 @@
+{
+  "//": "Tells VS Code's JS language server which files belong to the project and how to interpret them. The `include` of openfn-globals.d.ts teaches the editor about the adaptor globals (fn, get, create, post, $, etc.) so they don't show up as 'undefined' squiggles in the workflow files.",
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ES2022",
+    "moduleResolution": "node",
+    "checkJs": false,
+    "allowJs": true,
+    "resolveJsonModule": true,
+    "lib": ["ES2022"]
+  },
+  "include": [
+    "workflows/**/*.js",
+    "openfn-globals.d.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "postgres-data"
+  ]
+}
